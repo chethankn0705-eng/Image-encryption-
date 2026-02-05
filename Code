@@ -1,0 +1,63 @@
+from cryptography.fernet import Fernet
+
+def generate_key():
+    key = Fernet.generate_key()
+    with open("secret.key", "wb") as key_file:
+        key_file.write(key)
+    print("Secret key generated and saved as secret.key")
+
+def load_key():
+    return open("secret.key", "rb").read()
+
+def encrypt_image(input_image_path, encrypted_image_path):
+    key = load_key()
+    cipher = Fernet(key)
+
+    with open(input_image_path, "rb") as image_file:
+        image_data = image_file.read()
+
+    encrypted_data = cipher.encrypt(image_data)
+
+    with open(encrypted_image_path, "wb") as encrypted_file:
+        encrypted_file.write(encrypted_data)
+
+    print("Image encrypted successfully!")
+
+def decrypt_image(encrypted_image_path, decrypted_image_path):
+    key = load_key()
+    cipher = Fernet(key)
+
+    with open(encrypted_image_path, "rb") as encrypted_file:
+        encrypted_data = encrypted_file.read()
+
+    decrypted_data = cipher.decrypt(encrypted_data)
+
+    with open(decrypted_image_path, "wb") as decrypted_file:
+        decrypted_file.write(decrypted_data)
+
+    print("Image decrypted successfully!")
+
+# ------------------ MAIN PROGRAM ------------------
+
+if __name__ == "__main__":
+    print("1. Generate Key")
+    print("2. Encrypt Image")
+    print("3. Decrypt Image")
+
+    choice = input("Enter your choice (1/2/3): ")
+
+    if choice == "1":
+        generate_key()
+
+    elif choice == "2":
+        input_path = input("Enter input image path: ")
+        encrypted_path = input("Enter encrypted image output path: ")
+        encrypt_image(input_path, encrypted_path)
+
+    elif choice == "3":
+        encrypted_path = input("Enter encrypted image path: ")
+        decrypted_path = input("Enter decrypted image output path: ")
+        decrypt_image(encrypted_path, decrypted_path)
+
+    else:
+        print("Invalid choice!")
